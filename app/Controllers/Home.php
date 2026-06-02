@@ -14,6 +14,7 @@ class Home extends BaseController
 
     public function index(): string
     {
+        helper('form');
        return view('v_home', [
 	        'products' => $this->productModel->findAll()
         ]);
