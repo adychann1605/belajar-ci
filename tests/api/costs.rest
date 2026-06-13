@@ -1,0 +1,7 @@
+### Cek Ongkir JNE
+POST https://rajaongkir.komerce.id/api/v1/calculate/domestic-cost
+Content-Type: application/x-www-form-urlencoded
+Accept: application/json
+key: b9mGjOjBc6b3679ae6dac39aaahAtA0X
+
+origin=64999&destination=64942&weight=1000&courier=jne
