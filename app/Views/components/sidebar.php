@@ -23,6 +23,12 @@
                 <span>Profile</span>
             </a>
         </li><!-- End Profile Nav -->
+                <li class="nav-item">
+            <a class="nav-link <?php echo (uri_string() == 'history') ? "" : "collapsed" ?>" href="history">
+                <i class="bi bi-person"></i>
+                <span>History</span>
+            </a>
+        </li><!-- End History Nav -->
         
         <?php
         if (session()->get('role') == 'admin') {
@@ -33,6 +39,7 @@
                 <span>Produk</span>
             </a>
         </li><!-- End Produk Nav --> 
+
         <?php
         }
         ?>
