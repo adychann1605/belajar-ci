@@ -96,10 +96,7 @@ class ProdukController extends ResourceController
      *
      * @return ResponseInterface
      */
-    public function new()
-    {
-        //
-    }
+   
 
     /**
      * Create a new resource object, from "posted" parameters.
@@ -128,10 +125,7 @@ class ProdukController extends ResourceController
      *
      * @return ResponseInterface
      */
-    public function edit($id = null)
-    {
-        //
-    }
+    
 
     /**
      * Add or update a model resource, from "posted" properties.

@@ -17,7 +17,7 @@ protected $transactionDetailModel;
 
     public function __construct()
     {
-        helper(['number', 'form']);
+        helper(['number', 'form', 'transaksi']);
         $this->cart = service('cart');
         $this->transactionModel = new TransactionModel();
         $this->transactionDetailModel = new TransactionDetailModel(); 
@@ -156,7 +156,7 @@ public function costs()
 }
 
 public function buy()
-{ 
+{
     $cartItems = $this->cart->contents();
 
     if (empty($cartItems)) {
@@ -164,24 +164,53 @@ public function buy()
     }
 
     $db = \Config\Database::connect();
-    $db->transStart(); 
+    $db->transStart();
 
     $subtotal = 0;
+
     foreach ($cartItems as $item) {
         $subtotal += $item['qty'] * $item['price'];
     }
 
     $ongkir = (int) $this->request->getPost('ongkir');
 
+    $voucherCode = strtoupper(trim($this->request->getPost('voucher_code')));
+
+    // Hitung sesuai helper
+    $diskonVoucher = hitung_diskon_voucher($subtotal, $voucherCode);
+    $ppn = hitung_ppn($subtotal);
+    $biayaAdmin = hitung_biaya_admin($subtotal);
+
+    // Grand Total
+    $grandTotal = $subtotal
+                - $diskonVoucher
+                + $ppn
+                + $biayaAdmin
+                + $ongkir;
+
     $transaction = [
-        'username'    => $this->request->getPost('username'),
-        'alamat'      => $this->request->getPost('alamat'),
-        'ongkir'      => $ongkir,
-        'total_harga' => $subtotal + $ongkir,
-        'status'      => 0, 
+
+        'username' => $this->request->getPost('username'),
+
+        'alamat' => $this->request->getPost('alamat'),
+
+        'ongkir' => $ongkir,
+
+        'ppn' => $ppn,
+
+        'biaya_admin' => $biayaAdmin,
+
+        'voucher_code' => $voucherCode,
+
+        'diskon_voucher' => $diskonVoucher,
+
+        'total_harga' => $grandTotal,
+
+        'status' => 0,
+
     ];
 
-    // insert transaction
+    // Insert Transaction
     if (!$this->transactionModel->insert($transaction)) {
         $db->transRollback();
         return redirect()->back()->with('error', 'Gagal membuat transaksi');
@@ -189,15 +218,23 @@ public function buy()
 
     $transactionId = $this->transactionModel->getInsertID();
 
-    // insert transaction detail
+    // Insert Detail
     foreach ($cartItems as $item) {
+
         $this->transactionDetailModel->insert([
+
             'transaction_id' => $transactionId,
-            'product_id'     => $item['id'],
-            'jumlah'         => $item['qty'],
-            'diskon'         => 0,
-            'subtotal_harga' => $item['qty'] * $item['price'] 
+
+            'product_id' => $item['id'],
+
+            'jumlah' => $item['qty'],
+
+            'diskon' => 0,
+
+            'subtotal_harga' => $item['qty'] * $item['price']
+
         ]);
+
     }
 
     $db->transComplete();
@@ -206,9 +243,10 @@ public function buy()
         return redirect()->back()->with('error', 'Gagal membuat transaksi');
     }
 
-		//hapus session keranjang belanja 
     $this->cart->destroy();
+
     return redirect()->to(base_url());
+
 }
 public function history()
 {

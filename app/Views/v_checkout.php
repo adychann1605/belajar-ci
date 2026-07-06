@@ -28,6 +28,17 @@
         </div>
 
         <div class="col-12">
+            <?= form_label('Kode Voucher', 'voucher_code', ['class' => 'form-label']) ?>
+
+            <?= form_input([
+                'name' => 'voucher_code',
+                'id' => 'voucher_code',
+                'class' => 'form-control',
+                'placeholder' => 'FLASH10 / FLASH15 / MEMBER20'
+            ]) ?>
+        </div>
+
+        <div class="col-12">
             <?= form_label('Alamat', 'alamat', ['class' => 'form-label']) ?>
             <?= form_input([
                 'name'  => 'alamat',
@@ -101,16 +112,70 @@
                     <td>Subtotal</td>
                     <td><?= number_to_currency($total, 'IDR') ?></td>
                 </tr>
-
+                
                 <tr>
                     <td colspan="2"></td>
-                    <td>Total</td>
+                    <td>Diskon Voucher</td>
                     <td>
-                        <span id="total">
-                            <?= number_to_currency($total, 'IDR') ?>
+                        <span id="diskon">
+                            Rp 0
                         </span>
                     </td>
                 </tr>
+
+                <tr>
+                    <td colspan="2"></td>
+                    <td>PPN (11%)</td>
+                    <td>
+                        <span id="ppn">
+                            Rp 0
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan="2"></td>
+                    <td>Biaya Admin</td>
+                    <td>
+                        <span id="admin">
+                            Rp 0
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan="2"></td>
+                    <td>Ongkir</td>
+                    <td>
+                        <span id="ongkir_view">
+                            Rp 0
+                        </span>
+                    </td>
+                </tr>
+
+                <tr class="table-primary">
+
+    <td colspan="2"></td>
+
+                <td>
+                    <strong>Grand Total</strong>
+                </td>
+
+                <td>
+
+                    <strong>
+
+                        <span id="total">
+
+                            <?= number_to_currency($total, 'IDR') ?>
+
+                        </span>
+
+                    </strong>
+
+                </td>
+
+            </tr>
 
             </tbody>
         </table>
@@ -128,13 +193,53 @@
         let subtotal = <?= $total ?>;
         hitungTotal();
 
-        function hitungTotal() {
-            let total = subtotal + ongkir;
+       function hitungTotal(){
 
-            $("#ongkir").val(ongkir);
-            $("#total").text(`IDR ${total.toLocaleString('id-ID')}`);
-            $("#total_harga").val(total);
-        }
+    let voucher = $("#voucher_code").val().trim().toUpperCase();
+
+    let diskon = 0;
+
+    if(voucher=="FLASH10"){
+        diskon=subtotal*0.10;
+    }
+    else if(voucher=="FLASH15"){
+        diskon=subtotal*0.15;
+    }
+    else if(voucher=="MEMBER20"){
+        diskon=subtotal*0.20;
+    }
+
+    let ppn=subtotal*0.11;
+
+    let admin=0;
+
+    if(subtotal<=20000000){
+        admin=subtotal*0.006;
+    }
+    else if(subtotal<=40000000){
+        admin=subtotal*0.008;
+    }
+    else{
+        admin=subtotal*0.01;
+    }
+
+    let grand=subtotal-diskon+ppn+admin+ongkir;
+
+    $("#diskon").text("Rp "+diskon.toLocaleString('id-ID'));
+
+    $("#ppn").text("Rp "+ppn.toLocaleString('id-ID'));
+
+    $("#admin").text("Rp "+admin.toLocaleString('id-ID'));
+
+    $("#ongkir_view").text("Rp "+ongkir.toLocaleString('id-ID'));
+
+    $("#ongkir").val(ongkir);
+
+    $("#total").text("Rp "+grand.toLocaleString('id-ID'));
+
+    $("#total_harga").val(grand);
+
+}
 
         $('#kelurahan').select2({
             placeholder: 'Cari daerah tujuan',
@@ -179,10 +284,18 @@
                 }
             });
         });
-        $("#layanan").on('change', function() {
-            ongkir = parseInt($(this).val());
-            hitungTotal();
-        }); 
+       $("#layanan").on('change', function () {
+
+    ongkir = parseInt($(this).val()) || 0;
+
+    hitungTotal();
+
+});
+        $("#voucher_code").on("keyup change",function(){
+
+    hitungTotal();
+
+}); 
     });
     </script>
     <?= $this->endSection() ?>
